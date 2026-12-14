@@ -37,6 +37,7 @@ export function applicationToVLiver(app: ApplicationRecord): VLiver {
       })),
   ];
 
+  // contactEmail など個人情報は公開カタログに含めない
   return {
     id: app.id,
     name: app.name,

@@ -16,6 +16,8 @@ export interface ApplicationStore {
     status: ApplicationRecord["status"],
     reviewNote?: string,
   ): Promise<ApplicationRecord | undefined>;
+  /** 削除依頼等でレコード自体を除去 */
+  remove(id: string): Promise<boolean>;
 }
 
 function createId(): string {
@@ -105,6 +107,14 @@ export class FileApplicationStore implements ApplicationStore {
     await this.writeAll(all);
     return updated;
   }
+
+  async remove(id: string): Promise<boolean> {
+    const all = await this.readAll();
+    const next = all.filter((r) => r.id !== id);
+    if (next.length === all.length) return false;
+    await this.writeAll(next);
+    return true;
+  }
 }
 
 /** メモリ実装（テスト用） */
@@ -141,6 +151,12 @@ export class MemoryApplicationStore implements ApplicationStore {
     };
     this.records[index] = updated;
     return updated;
+  }
+
+  async remove(id: string): Promise<boolean> {
+    const before = this.records.length;
+    this.records = this.records.filter((r) => r.id !== id);
+    return this.records.length < before;
   }
 }
 
