@@ -1,18 +1,21 @@
 "use client";
 
-import { getPrefectureName } from "@/data/prefectures";
+import { getPrefectureName, getPrefecturePath } from "@/data/prefectures";
 import type { VLiver } from "@/types/vliver";
 import { PLATFORM_LABELS } from "@/types/vliver";
+import Link from "next/link";
 import styles from "./VLiverList.module.css";
 
 type VLiverListProps = {
   items: VLiver[];
   emptyMessage?: string;
+  showPrefectureLink?: boolean;
 };
 
 export function VLiverList({
   items,
   emptyMessage = "該当する Vライバーはいません",
+  showPrefectureLink = true,
 }: VLiverListProps) {
   if (items.length === 0) {
     return (
@@ -27,12 +30,26 @@ export function VLiverList({
       {items.map((v) => (
         <li key={v.id} className={styles.item} data-testid={`vliver-${v.id}`}>
           <div className={styles.head}>
-            <h3 className={styles.name}>{v.name}</h3>
-            <span className={styles.pref}>{getPrefectureName(v.prefectureCode)}</span>
+            <h3 className={styles.name}>
+              {v.name}
+              {v.origin === "sample" ? (
+                <span className={styles.sampleBadge}>サンプル</span>
+              ) : null}
+            </h3>
+            {showPrefectureLink ? (
+              <Link
+                href={getPrefecturePath(v.prefectureCode)}
+                className={styles.pref}
+              >
+                {getPrefectureName(v.prefectureCode)}
+              </Link>
+            ) : (
+              <span className={styles.pref}>
+                {getPrefectureName(v.prefectureCode)}
+              </span>
+            )}
           </div>
-          {v.description ? (
-            <p className={styles.desc}>{v.description}</p>
-          ) : null}
+          {v.description ? <p className={styles.desc}>{v.description}</p> : null}
           <div className={styles.meta}>
             <div className={styles.platforms}>
               {v.platforms.map((p) => (
@@ -42,6 +59,11 @@ export function VLiverList({
               ))}
             </div>
             <div className={styles.tags}>
+              {(v.localTags ?? []).map((tag) => (
+                <span key={`local-${tag}`} className={styles.localTag}>
+                  {tag}
+                </span>
+              ))}
               {v.tags.map((tag) => (
                 <span key={tag} className={styles.tag}>
                   #{tag}

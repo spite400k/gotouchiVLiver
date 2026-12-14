@@ -23,7 +23,15 @@
   backdrop-filter: blur(8px);
 }
 
-.clear {
+.mapActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.clear,
+.prefLink {
   appearance: none;
   border: 1px solid var(--border);
   background: var(--surface-elevated);
@@ -33,14 +41,21 @@
   font: inherit;
   font-size: 0.85rem;
   cursor: pointer;
+  text-decoration: none;
   transition:
     background 150ms ease,
     border-color 150ms ease;
 }
 
-.clear:hover {
+.clear:hover,
+.prefLink:hover {
   border-color: var(--accent);
   background: var(--accent-soft);
+}
+
+.prefLink {
+  color: var(--accent-strong);
+  border-color: var(--accent);
 }
 
 .listPane {

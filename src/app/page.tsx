@@ -1,7 +1,10 @@
 import { VLiverExplorer } from "@/components/VLiverExplorer";
+import { getPublishedCatalog } from "@/lib/catalog";
 import styles from "./page.module.css";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const catalog = await getPublishedCatalog();
+
   return (
     <main className={styles.main}>
       <div className={styles.atmosphere} aria-hidden="true" />
@@ -10,13 +13,14 @@ export default function HomePage() {
         <h1 className={styles.brand}>御当地Vライバー</h1>
         <p className={styles.lead}>
           日本地図をクリックして、都道府県ごとの Vライバー / VTuber
-          を探せます。活動地域は自己申告ベースのサンプルです。
+          を探せます。活動地域は自己申告または公開情報に基づきます。掲載は申請・承認制です。
         </p>
       </header>
-      <VLiverExplorer />
+      <VLiverExplorer catalog={catalog} />
       <footer className={styles.footer}>
         <p>
-          掲載データは架空のサンプルです。実在の個人情報は含みません。将来の登録申請フォーム追加を見据えた構造で管理しています。
+          公開データは、公式に確認できるチャンネル名・リンク・活動地域の情報、または審査承認済みの申請に限ります。
+          「サンプル」表示のエントリはデモ用で実在しません。居住地の推測は行いません。
         </p>
       </footer>
     </main>
