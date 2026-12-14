@@ -30,8 +30,12 @@ export function filterVLivers(
     if (filter.prefectureCode && v.prefectureCode !== filter.prefectureCode) {
       return false;
     }
-    if (filter.platform && !v.platforms.includes(filter.platform)) {
-      return false;
+    if (filter.platform) {
+      const platforms =
+        v.presences?.length > 0
+          ? v.presences.map((p) => p.platform)
+          : v.platforms;
+      if (!platforms.includes(filter.platform)) return false;
     }
     if (tag && !v.tags.some((t) => normalize(t).includes(tag))) {
       return false;

@@ -17,7 +17,8 @@ export default function ApplyPage() {
         <p className={styles.kicker}>オープンな掲載申請</p>
         <h1 className={styles.brand}>掲載申請</h1>
         <p className={styles.lead}>
-          活動名、都道府県（自己申告）、公開リンクなどを送ってください。承認されたものだけが地図・一覧に公開されます。
+          活動名、都道府県（自己申告）、配信媒体ごとの公開 URL（または ID
+          申告）を送ってください。YouTube 以外のアプリ専業も歓迎します。承認されたものだけが地図・一覧に公開されます。
         </p>
       </header>
       <div className={applyStyles.wrap}>

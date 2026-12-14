@@ -30,10 +30,14 @@ describe("filterVLivers", () => {
     expect(result.every((v) => v.localTags?.includes("公認"))).toBe(true);
   });
 
-  it("プラットフォームで絞り込む", () => {
-    const result = filterVLivers(VLIVER_SEED, { platform: "youtube" });
+  it("IRIAM 媒体で絞り込める", () => {
+    const result = filterVLivers(VLIVER_SEED, { platform: "iriam" });
     expect(result.length).toBeGreaterThan(0);
-    expect(result.every((v) => v.platforms.includes("youtube"))).toBe(true);
+    expect(
+      result.every((v) =>
+        (v.presences ?? []).some((p) => p.platform === "iriam"),
+      ),
+    ).toBe(true);
   });
 
   it("サンプルを除外できる", () => {

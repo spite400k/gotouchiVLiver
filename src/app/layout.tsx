@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     template: "%s | 御当地Vライバー",
   },
   description:
-    "日本地図から都道府県ごとの Vライバー / VTuber を探せるサイト。自己申告の活動地域で探せます。",
+    "日本地図から都道府県ごとの Vライバー / VTuber を探せるサイト。YouTube・IRIAM・ツイキャスなど配信媒体を問いません。",
 };
 
 export default function RootLayout({

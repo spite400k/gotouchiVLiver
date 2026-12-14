@@ -1,28 +1,23 @@
 import { PREFECTURES } from "@/data/prefectures";
+import {
+  isKnownPlatform,
+  platformsFromPresences,
+  validatePlatformPresence,
+  type PlatformPresence,
+} from "@/data/platforms";
 import type {
   ApplicationInput,
   ApplicationValidationError,
 } from "@/types/application";
-import { LOCAL_TAGS, PLATFORM_LABELS } from "@/types/vliver";
+import { LOCAL_TAGS } from "@/types/vliver";
 import type { LocalTag, Platform, PrefectureCode } from "@/types/vliver";
 
-const PLATFORM_KEYS = Object.keys(PLATFORM_LABELS) as Platform[];
 const PREFECTURE_CODES = new Set(PREFECTURES.map((p) => p.code));
 const LOCAL_TAG_SET = new Set<string>(LOCAL_TAGS);
 
 const MAX_NAME = 80;
 const MAX_INTRO = 1000;
 const MAX_TAGS = 12;
-const MAX_EXTRA_LINKS = 5;
-
-function isValidUrl(value: string): boolean {
-  try {
-    const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:";
-  } catch {
-    return false;
-  }
-}
 
 function isValidEmail(value: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
@@ -32,20 +27,43 @@ export interface ValidatedApplication {
   name: string;
   prefectureCode: PrefectureCode;
   platforms: Platform[];
-  primaryUrl: string;
-  extraLinks: string[];
+  presences: PlatformPresence[];
   tags: string[];
   localTags: LocalTag[];
   introduction: string;
   contactEmail?: string;
 }
 
+function normalizePresences(input: ApplicationInput): PlatformPresence[] {
+  if (Array.isArray(input.presences) && input.presences.length > 0) {
+    return input.presences.map((p) => ({
+      platform: String(p.platform).trim() as Platform,
+      url: p.url?.trim() || undefined,
+      handleOrNote: p.handleOrNote?.trim() || undefined,
+    }));
+  }
+
+  // 旧形式: platforms + primaryUrl
+  const platforms = Array.isArray(input.platforms)
+    ? input.platforms.map((p) => String(p).trim()).filter(Boolean)
+    : [];
+  const primaryUrl = (input.primaryUrl ?? "").trim();
+  if (platforms.length === 0) return [];
+
+  return platforms.map((platform, index) => ({
+    platform: platform as Platform,
+    url: index === 0 ? primaryUrl || undefined : undefined,
+    handleOrNote: undefined,
+  }));
+}
+
 export function validateApplicationInput(
   input: ApplicationInput,
-): { ok: true; data: ValidatedApplication } | { ok: false; errors: ApplicationValidationError[] } {
+):
+  | { ok: true; data: ValidatedApplication }
+  | { ok: false; errors: ApplicationValidationError[] } {
   const errors: ApplicationValidationError[] = [];
 
-  // ハニーポット: 埋まっていたら「成功」風にしつつ弾くのは API 側でも可
   if (input.website && input.website.trim() !== "") {
     return {
       ok: false,
@@ -71,56 +89,49 @@ export function validateApplicationInput(
     });
   }
 
-  const platforms = Array.isArray(input.platforms)
-    ? input.platforms.map((p) => String(p).trim()).filter(Boolean)
-    : [];
-  if (platforms.length === 0) {
+  const rawPresences = normalizePresences(input);
+  if (rawPresences.length === 0) {
     errors.push({
-      field: "platforms",
-      message: "プラットフォームを1つ以上選んでください",
-    });
-  }
-  const invalidPlatform = platforms.find(
-    (p) => !PLATFORM_KEYS.includes(p as Platform),
-  );
-  if (invalidPlatform) {
-    errors.push({
-      field: "platforms",
-      message: `不明なプラットフォームです: ${invalidPlatform}`,
+      field: "presences",
+      message: "配信媒体を1つ以上選んでください",
     });
   }
 
-  const primaryUrl = (input.primaryUrl ?? "").trim();
-  if (!primaryUrl) {
-    errors.push({
-      field: "primaryUrl",
-      message: "主な活動リンク（URL）を入力してください",
-    });
-  } else if (!isValidUrl(primaryUrl)) {
-    errors.push({
-      field: "primaryUrl",
-      message: "有効な URL（https://...）を入力してください",
-    });
-  }
-
-  const extraLinks = (input.extraLinks ?? "")
-    .split(/[\n,]/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-  if (extraLinks.length > MAX_EXTRA_LINKS) {
-    errors.push({
-      field: "extraLinks",
-      message: `追加リンクは${MAX_EXTRA_LINKS}件以内にしてください`,
-    });
-  }
-  for (const link of extraLinks) {
-    if (!isValidUrl(link)) {
+  const seen = new Set<string>();
+  for (const presence of rawPresences) {
+    if (!isKnownPlatform(presence.platform)) {
       errors.push({
-        field: "extraLinks",
-        message: `無効な追加リンクがあります: ${link}`,
+        field: "presences",
+        message: `不明な媒体です: ${presence.platform}`,
       });
-      break;
+      continue;
     }
+    if (seen.has(presence.platform)) {
+      errors.push({
+        field: `presence.${presence.platform}`,
+        message: "同じ媒体が重複しています",
+      });
+      continue;
+    }
+    seen.add(presence.platform);
+
+    const message = validatePlatformPresence(presence);
+    if (message) {
+      errors.push({
+        field: `presence.${presence.platform}`,
+        message,
+      });
+    }
+  }
+
+  const hasPublicPointer = rawPresences.some(
+    (p) => Boolean(p.url?.trim()) || Boolean(p.handleOrNote?.trim()),
+  );
+  if (rawPresences.length > 0 && !hasPublicPointer) {
+    errors.push({
+      field: "presences",
+      message: "いずれかの媒体に公開 URL または ID／プロフィール申告が必要です",
+    });
   }
 
   const tags = (input.tags ?? "")
@@ -172,14 +183,15 @@ export function validateApplicationInput(
     return { ok: false, errors };
   }
 
+  const presences = rawPresences as PlatformPresence[];
+
   return {
     ok: true,
     data: {
       name,
       prefectureCode: prefectureCode as PrefectureCode,
-      platforms: platforms as Platform[],
-      primaryUrl,
-      extraLinks,
+      platforms: platformsFromPresences(presences),
+      presences,
       tags,
       localTags: localTags as LocalTag[],
       introduction,
