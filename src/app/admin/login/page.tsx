@@ -25,7 +25,8 @@ export default async function AdminLoginPage() {
       </header>
       {!isAdminConfigured() ? (
         <p className={styles.warn} role="alert">
-          ADMIN_PASSWORD が未設定です。.env.local を設定してサーバーを再起動してください。
+          ADMIN_PASSWORD が未設定です。ローカルは .env.local、公開環境は Cursor の App
+          Secrets で設定してください。
         </p>
       ) : (
         <AdminLoginForm />

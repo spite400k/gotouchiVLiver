@@ -1,5 +1,6 @@
 import { promises as fs } from "fs";
 import path from "path";
+import { DbApplicationStore } from "@/lib/applications/db-store";
 import type { ApplicationRecord } from "@/types/application";
 import type { ValidatedApplication } from "@/lib/applications/validate";
 
@@ -169,9 +170,17 @@ const DEFAULT_PATH = path.join(
 
 let defaultStore: ApplicationStore | undefined;
 
+/**
+ * 公開環境ではディスクが揮発するため Postgres（DbApplicationStore）を使う。
+ * APPLICATION_STORE=file で明示指定したときのみファイル実装に戻す。
+ */
 export function getApplicationStore(): ApplicationStore {
   if (!defaultStore) {
-    defaultStore = new FileApplicationStore(DEFAULT_PATH);
+    if (process.env.APPLICATION_STORE === "file") {
+      defaultStore = new FileApplicationStore(DEFAULT_PATH);
+    } else {
+      defaultStore = new DbApplicationStore();
+    }
   }
   return defaultStore;
 }
