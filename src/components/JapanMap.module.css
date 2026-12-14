@@ -1,0 +1,59 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.svg {
+  width: min(100%, 420px);
+  height: auto;
+  filter: drop-shadow(0 12px 28px rgba(12, 42, 56, 0.18));
+}
+
+.pref {
+  stroke: var(--map-stroke);
+  stroke-width: 1.4;
+  cursor: pointer;
+  transition:
+    fill 160ms ease,
+    stroke 160ms ease,
+    transform 160ms ease;
+  transform-origin: center;
+  outline: none;
+}
+
+.hasData {
+  fill: var(--map-fill);
+}
+
+.empty {
+  fill: var(--map-empty);
+}
+
+.pref:hover,
+.hovered {
+  fill: var(--map-hover);
+  stroke: var(--accent);
+}
+
+.selected {
+  fill: var(--map-selected);
+  stroke: var(--accent-strong);
+  stroke-width: 2.2;
+}
+
+.pref:focus-visible {
+  fill: var(--map-hover);
+  stroke: var(--accent-strong);
+  stroke-width: 2.4;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--muted);
+  min-height: 1.4em;
+  text-align: center;
+}

@@ -1,0 +1,20 @@
+---
+description: Next.js / TypeScript の実装ルール
+globs:
+  - "app/**"
+  - "src/**"
+  - "components/**"
+  - "*.tsx"
+  - "*.ts"
+  - "next.config.*"
+alwaysApply: false
+---
+
+# Next.js
+
+- App Router（`app/`）を使う
+- TypeScript を厳密に使う（`any` は避ける）
+- クライアント操作が必要なコンポーネントのみ `"use client"` を付ける
+- UI 文言は日本語
+- スマホ対応を前提にレイアウトする
+- スタイリングは CSS Modules またはグローバル CSS（プロジェクト既存方針に合わせる）

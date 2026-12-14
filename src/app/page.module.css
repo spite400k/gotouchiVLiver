@@ -1,0 +1,96 @@
+.main {
+  position: relative;
+  width: min(1120px, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 1.75rem 0 3rem;
+  z-index: 1;
+}
+
+.atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 50% at 15% 10%, rgba(255, 122, 89, 0.16), transparent 55%),
+    radial-gradient(ellipse 70% 45% at 85% 20%, rgba(56, 163, 165, 0.18), transparent 50%),
+    radial-gradient(ellipse 60% 40% at 50% 100%, rgba(14, 74, 96, 0.12), transparent 55%),
+    linear-gradient(165deg, #eef7f6 0%, #d9ebe8 42%, #f4f0e8 100%);
+}
+
+.atmosphere::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 30 Q15 20 30 30 T60 30' fill='none' stroke='%230e4a60' stroke-opacity='0.08' stroke-width='1'/%3E%3C/svg%3E");
+  animation: drift 28s linear infinite;
+}
+
+.hero {
+  position: relative;
+  margin-bottom: 1.75rem;
+  animation: fade-up 700ms ease both;
+}
+
+.kicker {
+  margin: 0 0 0.55rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  color: var(--accent-strong);
+}
+
+.brand {
+  margin: 0;
+  font-family: var(--font-display), "Shippori Mincho", serif;
+  font-size: clamp(2.4rem, 7vw, 3.8rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+  letter-spacing: 0.04em;
+}
+
+.lead {
+  margin: 0.9rem 0 0;
+  max-width: 36rem;
+  color: var(--muted);
+  font-size: 1.02rem;
+  line-height: 1.7;
+}
+
+.footer {
+  position: relative;
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes drift {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 120px 60px;
+  }
+}
+
+@media (max-width: 640px) {
+  .main {
+    width: min(100% - 1.25rem, 1120px);
+    padding-top: 1.25rem;
+  }
+}
