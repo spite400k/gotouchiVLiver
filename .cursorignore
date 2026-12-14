@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+.venv/
+venv/
+__pycache__/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Build outputs
+.next/
+out/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Logs / caches
+*.log
+.npm/
+.turbo/
+.cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Binary / media (large)
+*.mp4
+*.webm
+*.zip
+*.tar
+*.gz
+*.psd
+*.ai
