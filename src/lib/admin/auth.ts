@@ -15,7 +15,7 @@ function getSessionSecret(): string {
   if (!password) {
     throw new Error("ADMIN_PASSWORD が設定されていません");
   }
-  // パスワード未設定時のフォールバック用派生（本番では ADMIN_SESSION_SECRET 推奨）
+  // 公開では ADMIN_SESSION_SECRET を bind せず、パスワードから派生（ユーザーに追加秘密を求めない）
   return createHmac("sha256", "gotouchi-vliver-admin").update(password).digest("hex");
 }
 
