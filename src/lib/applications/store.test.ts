@@ -32,5 +32,9 @@ describe("MemoryApplicationStore", () => {
     expect(asVLiver.presences.some((p) => p.platform === "twitch" && p.url)).toBe(
       true,
     );
+
+    const removed = await store.remove(created.id);
+    expect(removed).toBe(true);
+    expect(await store.findById(created.id)).toBeUndefined();
   });
 });
