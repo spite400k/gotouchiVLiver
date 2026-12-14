@@ -62,8 +62,33 @@ export type PrefectureCode =
   | "46"
   | "47";
 
-/** 公開ステータス（申請フォーム追加時に pending / draft を利用） */
-export type PublicationStatus = "published" | "pending" | "draft";
+/** 公開ステータス（申請 → 審査 → 公開） */
+export type PublicationStatus = "published" | "pending" | "draft" | "rejected";
+
+/** データの出どころ */
+export type DataOrigin = "curated" | "submitted" | "sample";
+
+/**
+ * ご当地タグ（固定体系）。自由タグは tags 側に入れる
+ */
+export type LocalTag =
+  | "地元ネタ"
+  | "方言"
+  | "ご当地グルメ"
+  | "観光"
+  | "祭り"
+  | "公認"
+  | "企業案件";
+
+export const LOCAL_TAGS: LocalTag[] = [
+  "地元ネタ",
+  "方言",
+  "ご当地グルメ",
+  "観光",
+  "祭り",
+  "公認",
+  "企業案件",
+];
 
 export interface ExternalLink {
   label: string;
@@ -72,8 +97,8 @@ export interface ExternalLink {
 
 /**
  * Vライバー / VTuber エントリ
- * - prefectureCode は自己申告の活動地域（実在確認は将来の運用で）
- * - status で公開フローを拡張可能
+ * - prefectureCode は自己申告または公に示された活動地域（居住地の推測はしない）
+ * - origin=sample はデモ用。公開一覧では明示する
  */
 export interface VLiver {
   id: string;
@@ -81,10 +106,13 @@ export interface VLiver {
   prefectureCode: PrefectureCode;
   platforms: Platform[];
   tags: string[];
+  localTags?: LocalTag[];
   links: ExternalLink[];
   description?: string;
   status: PublicationStatus;
-  /** 将来の申請メタデータ用（シードでは省略可） */
+  origin: DataOrigin;
+  /** 出典メモ（公開情報の根拠。個人情報は書かない） */
+  evidenceNote?: string;
   submittedAt?: string;
   updatedAt?: string;
 }
@@ -93,6 +121,8 @@ export interface Prefecture {
   code: PrefectureCode;
   name: string;
   region: string;
+  /** URL 用スラッグ（例: hokkaido） */
+  slug: string;
 }
 
 export const PLATFORM_LABELS: Record<Platform, string> = {

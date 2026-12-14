@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { M_PLUS_Rounded_1c, Shippori_Mincho } from "next/font/google";
+import { SiteHeader } from "@/components/SiteHeader";
 import "./globals.css";
 
 const display = Shippori_Mincho({
@@ -17,9 +18,12 @@ const body = M_PLUS_Rounded_1c({
 });
 
 export const metadata: Metadata = {
-  title: "御当地Vライバー",
+  title: {
+    default: "御当地Vライバー",
+    template: "%s | 御当地Vライバー",
+  },
   description:
-    "日本地図から都道府県ごとの Vライバー / VTuber を探せるサイト（サンプルデータ版）",
+    "日本地図から都道府県ごとの Vライバー / VTuber を探せるサイト。自己申告の活動地域で探せます。",
 };
 
 export default function RootLayout({
@@ -29,7 +33,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ja">
-      <body className={`${display.variable} ${body.variable}`}>{children}</body>
+      <body className={`${display.variable} ${body.variable}`}>
+        <SiteHeader />
+        {children}
+      </body>
     </html>
   );
 }
