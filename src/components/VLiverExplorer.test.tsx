@@ -14,6 +14,7 @@ describe("VLiverExplorer", () => {
     const sample = screen.getByTestId("vliver-sample-map-demo");
     expect(sample).toBeInTheDocument();
     expect(within(sample).getByText("サンプル")).toBeInTheDocument();
+    expect(within(sample).getByTestId("platform-badge-iriam")).toBeInTheDocument();
   });
 
   it("地図の都道府県クリックで一覧が絞り込まれる", async () => {
@@ -37,6 +38,21 @@ describe("VLiverExplorer", () => {
     expect(screen.getByTestId("vliver-curated-nema-ui")).toBeInTheDocument();
     const list = screen.getByTestId("vliver-list");
     expect(within(list).getAllByRole("listitem")).toHaveLength(1);
+  });
+
+  it("配信媒体で IRIAM を絞り込める", async () => {
+    const user = userEvent.setup();
+    render(<VLiverExplorer catalog={catalog} />);
+
+    await user.selectOptions(screen.getByTestId("filter-platform"), "iriam");
+    const list = screen.getByTestId("vliver-list");
+    const items = within(list).getAllByRole("listitem");
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) {
+      expect(
+        within(item).getByTestId("platform-badge-iriam"),
+      ).toBeInTheDocument();
+    }
   });
 
   it("ご当地タグで絞り込める", async () => {

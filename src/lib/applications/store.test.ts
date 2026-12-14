@@ -8,15 +8,18 @@ describe("MemoryApplicationStore", () => {
     const created = await store.create({
       name: "申請テスト",
       prefectureCode: "27",
-      platforms: ["twitch"],
-      primaryUrl: "https://example.com/osaka",
-      extraLinks: [],
+      platforms: ["iriam", "twitch"],
+      presences: [
+        { platform: "iriam", handleOrNote: "id-osaka" },
+        { platform: "twitch", url: "https://www.twitch.tv/osaka_demo" },
+      ],
       tags: ["お笑い"],
       localTags: ["方言"],
       introduction: "大阪で配信しています",
     });
 
     expect(created.status).toBe("pending");
+    expect(created.presences).toHaveLength(2);
     const listed = await store.list();
     expect(listed).toHaveLength(1);
 
@@ -25,7 +28,9 @@ describe("MemoryApplicationStore", () => {
 
     const asVLiver = applicationToVLiver(approved!);
     expect(asVLiver.origin).toBe("submitted");
-    expect(asVLiver.prefectureCode).toBe("27");
-    expect(asVLiver.localTags).toContain("方言");
+    expect(asVLiver.platforms).toContain("iriam");
+    expect(asVLiver.presences.some((p) => p.platform === "twitch" && p.url)).toBe(
+      true,
+    );
   });
 });

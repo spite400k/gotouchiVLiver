@@ -1,21 +1,30 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { PREFECTURES } from "@/data/prefectures";
-import { LOCAL_TAGS, PLATFORM_LABELS } from "@/types/vliver";
-import type { Platform } from "@/types/vliver";
+import {
+  PLATFORM_DEFINITIONS,
+  type Platform,
+  type PlatformPresence,
+} from "@/data/platforms";
+import { LOCAL_TAGS } from "@/types/vliver";
 import styles from "./ApplicationForm.module.css";
 
 type FieldErrors = Record<string, string>;
 
-const PLATFORM_OPTIONS = Object.entries(PLATFORM_LABELS) as [Platform, string][];
+type PresenceDraft = {
+  platform: Platform;
+  url: string;
+  handleOrNote: string;
+};
 
 export function ApplicationForm() {
   const [name, setName] = useState("");
   const [prefectureCode, setPrefectureCode] = useState("");
-  const [platforms, setPlatforms] = useState<Platform[]>([]);
-  const [primaryUrl, setPrimaryUrl] = useState("");
-  const [extraLinks, setExtraLinks] = useState("");
+  const [selectedPlatforms, setSelectedPlatforms] = useState<Platform[]>([]);
+  const [presenceDrafts, setPresenceDrafts] = useState<
+    Partial<Record<Platform, { url: string; handleOrNote: string }>>
+  >({});
   const [tags, setTags] = useState("");
   const [localTags, setLocalTags] = useState<string[]>([]);
   const [introduction, setIntroduction] = useState("");
@@ -25,12 +34,46 @@ export function ApplicationForm() {
   const [submitting, setSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
+  const activePresences: PresenceDraft[] = useMemo(
+    () =>
+      selectedPlatforms.map((platform) => ({
+        platform,
+        url: presenceDrafts[platform]?.url ?? "",
+        handleOrNote: presenceDrafts[platform]?.handleOrNote ?? "",
+      })),
+    [selectedPlatforms, presenceDrafts],
+  );
+
   function togglePlatform(platform: Platform) {
-    setPlatforms((prev) =>
-      prev.includes(platform)
-        ? prev.filter((p) => p !== platform)
-        : [...prev, platform],
-    );
+    setSelectedPlatforms((prev) => {
+      if (prev.includes(platform)) {
+        setPresenceDrafts((drafts) => {
+          const next = { ...drafts };
+          delete next[platform];
+          return next;
+        });
+        return prev.filter((p) => p !== platform);
+      }
+      setPresenceDrafts((drafts) => ({
+        ...drafts,
+        [platform]: drafts[platform] ?? { url: "", handleOrNote: "" },
+      }));
+      return [...prev, platform];
+    });
+  }
+
+  function updatePresence(
+    platform: Platform,
+    patch: Partial<{ url: string; handleOrNote: string }>,
+  ) {
+    setPresenceDrafts((prev) => ({
+      ...prev,
+      [platform]: {
+        url: prev[platform]?.url ?? "",
+        handleOrNote: prev[platform]?.handleOrNote ?? "",
+        ...patch,
+      },
+    }));
   }
 
   function toggleLocalTag(tag: string) {
@@ -39,11 +82,29 @@ export function ApplicationForm() {
     );
   }
 
+  function resetForm() {
+    setName("");
+    setPrefectureCode("");
+    setSelectedPlatforms([]);
+    setPresenceDrafts({});
+    setTags("");
+    setLocalTags([]);
+    setIntroduction("");
+    setContactEmail("");
+    setWebsite("");
+  }
+
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSubmitting(true);
     setErrors({});
     setSuccessMessage(null);
+
+    const presences: PlatformPresence[] = activePresences.map((p) => ({
+      platform: p.platform,
+      url: p.url.trim() || undefined,
+      handleOrNote: p.handleOrNote.trim() || undefined,
+    }));
 
     try {
       const res = await fetch("/api/applications", {
@@ -52,9 +113,7 @@ export function ApplicationForm() {
         body: JSON.stringify({
           name,
           prefectureCode,
-          platforms,
-          primaryUrl,
-          extraLinks,
+          presences,
           tags,
           localTags,
           introduction,
@@ -83,25 +142,23 @@ export function ApplicationForm() {
       setSuccessMessage(
         json.message ?? "申請を受け付けました。審査後に公開されます。",
       );
-      setName("");
-      setPrefectureCode("");
-      setPlatforms([]);
-      setPrimaryUrl("");
-      setExtraLinks("");
-      setTags("");
-      setLocalTags([]);
-      setIntroduction("");
-      setContactEmail("");
-      setWebsite("");
+      resetForm();
     } catch {
-      setErrors({ form: "通信エラーが発生しました。しばらくして再試行してください。" });
+      setErrors({
+        form: "通信エラーが発生しました。しばらくして再試行してください。",
+      });
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <form className={styles.form} onSubmit={onSubmit} noValidate data-testid="apply-form">
+    <form
+      className={styles.form}
+      onSubmit={onSubmit}
+      noValidate
+      data-testid="apply-form"
+    >
       {successMessage ? (
         <p className={styles.success} role="status" data-testid="apply-success">
           {successMessage}
@@ -147,54 +204,78 @@ export function ApplicationForm() {
       </label>
 
       <fieldset className={styles.fieldset}>
-        <legend className={styles.label}>プラットフォーム*</legend>
+        <legend className={styles.label}>
+          配信媒体*（複数可・YouTube 以外も歓迎）
+        </legend>
         <div className={styles.checks}>
-          {PLATFORM_OPTIONS.map(([value, label]) => (
-            <label key={value} className={styles.check}>
+          {PLATFORM_DEFINITIONS.map((def) => (
+            <label key={def.id} className={styles.check}>
               <input
                 type="checkbox"
-                checked={platforms.includes(value)}
-                onChange={() => togglePlatform(value)}
-                data-testid={`apply-platform-${value}`}
+                checked={selectedPlatforms.includes(def.id)}
+                onChange={() => togglePlatform(def.id)}
+                data-testid={`apply-platform-${def.id}`}
               />
-              {label}
+              {def.label}
             </label>
           ))}
         </div>
+        {errors.presences ? (
+          <span className={styles.fieldError}>{errors.presences}</span>
+        ) : null}
         {errors.platforms ? (
           <span className={styles.fieldError}>{errors.platforms}</span>
         ) : null}
       </fieldset>
 
-      <label className={styles.field}>
-        <span className={styles.label}>主な活動リンク（URL）*</span>
-        <input
-          className={styles.input}
-          type="url"
-          placeholder="https://"
-          value={primaryUrl}
-          onChange={(e) => setPrimaryUrl(e.target.value)}
-          data-testid="apply-primary-url"
-          required
-        />
-        {errors.primaryUrl ? (
-          <span className={styles.fieldError}>{errors.primaryUrl}</span>
-        ) : null}
-      </label>
-
-      <label className={styles.field}>
-        <span className={styles.label}>追加リンク（任意・改行またはカンマ区切り）</span>
-        <textarea
-          className={styles.textarea}
-          rows={3}
-          value={extraLinks}
-          onChange={(e) => setExtraLinks(e.target.value)}
-          data-testid="apply-extra-links"
-        />
-        {errors.extraLinks ? (
-          <span className={styles.fieldError}>{errors.extraLinks}</span>
-        ) : null}
-      </label>
+      {activePresences.map((presence) => {
+        const def = PLATFORM_DEFINITIONS.find((d) => d.id === presence.platform)!;
+        const fieldKey = `presence.${presence.platform}`;
+        return (
+          <fieldset
+            key={presence.platform}
+            className={styles.presenceCard}
+            data-testid={`apply-presence-${presence.platform}`}
+          >
+            <legend className={styles.presenceTitle}>{def.label}</legend>
+            <p className={styles.help}>{def.helpText}</p>
+            <label className={styles.field}>
+              <span className={styles.label}>公開 URL</span>
+              <input
+                className={styles.input}
+                type="url"
+                placeholder={def.placeholder}
+                value={presence.url}
+                onChange={(e) =>
+                  updatePresence(presence.platform, { url: e.target.value })
+                }
+                data-testid={`apply-url-${presence.platform}`}
+              />
+            </label>
+            {def.allowHandleWithoutUrl ? (
+              <label className={styles.field}>
+                <span className={styles.label}>
+                  ID／プロフィール申告（URL が無い・特殊な場合）
+                </span>
+                <input
+                  className={styles.input}
+                  value={presence.handleOrNote}
+                  onChange={(e) =>
+                    updatePresence(presence.platform, {
+                      handleOrNote: e.target.value,
+                    })
+                  }
+                  placeholder="例: アプリ内ID、ルーム名など"
+                  data-testid={`apply-note-${presence.platform}`}
+                />
+              </label>
+            ) : null}
+            {errors[fieldKey] ? (
+              <span className={styles.fieldError}>{errors[fieldKey]}</span>
+            ) : null}
+          </fieldset>
+        );
+      })}
 
       <fieldset className={styles.fieldset}>
         <legend className={styles.label}>ご当地タグ（任意）</legend>
@@ -256,7 +337,6 @@ export function ApplicationForm() {
         ) : null}
       </label>
 
-      {/* ハニーポット: 視覚的に隠し、スクリーンリーダーからも除外 */}
       <div className={styles.honeypot} aria-hidden="true">
         <label>
           ウェブサイト
@@ -271,8 +351,8 @@ export function ApplicationForm() {
       </div>
 
       <p className={styles.note}>
-        送信後は審査待ち（pending）となり、承認されたものだけが公開されます。
-        活動地域は自己申告です。居住地など非公開の個人情報は記入しないでください。
+        YouTube 以外（IRIAM・ツイキャス・ミクチャ等）も同列に掲載します。送信後は審査待ちとなり、承認されたものだけが公開されます。
+        居住地など非公開の個人情報は記入しないでください。
       </p>
 
       <button

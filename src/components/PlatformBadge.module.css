@@ -1,0 +1,20 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 0.22rem 0.55rem;
+  border-radius: 6px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.linkWrap {
+  text-decoration: none;
+}
+
+.linkWrap:hover .badge {
+  filter: brightness(0.96);
+  outline: 1px solid currentColor;
+}

@@ -24,10 +24,14 @@ describe("POST /api/applications", () => {
       makeRequest({
         name: "APIテスト",
         prefectureCode: "40",
-        platforms: ["youtube"],
-        primaryUrl: "https://example.com/fukuoka",
         introduction: "福岡で活動",
         localTags: ["祭り"],
+        presences: [
+          {
+            platform: "mixch",
+            url: "https://mixch.tv/u/demo",
+          },
+        ],
       }),
     );
     expect(res.status).toBe(201);
@@ -47,9 +51,8 @@ describe("POST /api/applications", () => {
       makeRequest({
         name: "",
         prefectureCode: "40",
-        platforms: [],
-        primaryUrl: "bad",
         introduction: "",
+        presences: [],
       }),
     );
     expect(res.status).toBe(400);
@@ -65,10 +68,14 @@ describe("POST /api/applications", () => {
       makeRequest({
         name: "spam",
         prefectureCode: "13",
-        platforms: ["youtube"],
-        primaryUrl: "https://spam.example",
         introduction: "spam",
         website: "http://bot.example",
+        presences: [
+          {
+            platform: "youtube",
+            url: "https://www.youtube.com/@spam",
+          },
+        ],
       }),
     );
     expect(res.status).toBe(200);

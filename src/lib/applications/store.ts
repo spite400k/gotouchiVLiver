@@ -22,6 +22,29 @@ function createId(): string {
   return `app-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
+function toRecord(data: ValidatedApplication): ApplicationRecord {
+  const now = new Date().toISOString();
+  const firstUrl = data.presences.find((p) => p.url)?.url;
+  return {
+    id: createId(),
+    name: data.name,
+    prefectureCode: data.prefectureCode,
+    platforms: data.platforms,
+    presences: data.presences,
+    primaryUrl: firstUrl,
+    extraLinks: data.presences
+      .filter((p) => p.url && p.url !== firstUrl)
+      .map((p) => p.url!),
+    tags: data.tags,
+    localTags: data.localTags,
+    introduction: data.introduction,
+    contactEmail: data.contactEmail,
+    status: "pending",
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
 export class FileApplicationStore implements ApplicationStore {
   constructor(private readonly filePath: string) {}
 
@@ -47,22 +70,7 @@ export class FileApplicationStore implements ApplicationStore {
   }
 
   async create(data: ValidatedApplication): Promise<ApplicationRecord> {
-    const now = new Date().toISOString();
-    const record: ApplicationRecord = {
-      id: createId(),
-      name: data.name,
-      prefectureCode: data.prefectureCode,
-      platforms: data.platforms,
-      primaryUrl: data.primaryUrl,
-      extraLinks: data.extraLinks,
-      tags: data.tags,
-      localTags: data.localTags,
-      introduction: data.introduction,
-      contactEmail: data.contactEmail,
-      status: "pending",
-      createdAt: now,
-      updatedAt: now,
-    };
+    const record = toRecord(data);
     const all = await this.readAll();
     all.push(record);
     await this.writeAll(all);
@@ -104,22 +112,7 @@ export class MemoryApplicationStore implements ApplicationStore {
   private records: ApplicationRecord[] = [];
 
   async create(data: ValidatedApplication): Promise<ApplicationRecord> {
-    const now = new Date().toISOString();
-    const record: ApplicationRecord = {
-      id: createId(),
-      name: data.name,
-      prefectureCode: data.prefectureCode,
-      platforms: data.platforms,
-      primaryUrl: data.primaryUrl,
-      extraLinks: data.extraLinks,
-      tags: data.tags,
-      localTags: data.localTags,
-      introduction: data.introduction,
-      contactEmail: data.contactEmail,
-      status: "pending",
-      createdAt: now,
-      updatedAt: now,
-    };
+    const record = toRecord(data);
     this.records.push(record);
     return record;
   }

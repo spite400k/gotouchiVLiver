@@ -1,13 +1,7 @@
-/** 配信・活動プラットフォーム */
-export type Platform =
-  | "youtube"
-  | "twitch"
-  | "nico"
-  | "showroom"
-  | "mildom"
-  | "openrec"
-  | "tiktok"
-  | "other";
+import type { Platform, PlatformPresence } from "@/data/platforms";
+
+export type { Platform, PlatformPresence } from "@/data/platforms";
+export { PLATFORM_LABELS, PLATFORM_OPTIONS } from "@/data/platforms";
 
 /**
  * ISO 3166-2:JP 風の都道府県コード（01–47）
@@ -90,6 +84,7 @@ export const LOCAL_TAGS: LocalTag[] = [
   "企業案件",
 ];
 
+/** 媒体以外の補助リンク（公式サイトなど） */
 export interface ExternalLink {
   label: string;
   url: string;
@@ -98,15 +93,21 @@ export interface ExternalLink {
 /**
  * Vライバー / VTuber エントリ
  * - prefectureCode は自己申告または公に示された活動地域（居住地の推測はしない）
+ * - presences が媒体とリンクの紐づけ（正）
+ * - platforms は絞り込み用の冗長フィールド（presences から導出して保持）
  * - origin=sample はデモ用。公開一覧では明示する
  */
 export interface VLiver {
   id: string;
   name: string;
   prefectureCode: PrefectureCode;
+  /** @deprecated 互換用。表示・検証は presences を正とする */
   platforms: Platform[];
+  /** 媒体ごとの URL／申告 */
+  presences: PlatformPresence[];
   tags: string[];
   localTags?: LocalTag[];
+  /** 媒体以外の公開リンク */
   links: ExternalLink[];
   description?: string;
   status: PublicationStatus;
@@ -124,14 +125,3 @@ export interface Prefecture {
   /** URL 用スラッグ（例: hokkaido） */
   slug: string;
 }
-
-export const PLATFORM_LABELS: Record<Platform, string> = {
-  youtube: "YouTube",
-  twitch: "Twitch",
-  nico: "ニコニコ",
-  showroom: "SHOWROOM",
-  mildom: "Mildom",
-  openrec: "OPENREC",
-  tiktok: "TikTok",
-  other: "その他",
-};
