@@ -1,13 +1,7 @@
-/** 配信・活動プラットフォーム */
-export type Platform =
-  | "youtube"
-  | "twitch"
-  | "nico"
-  | "showroom"
-  | "mildom"
-  | "openrec"
-  | "tiktok"
-  | "other";
+import type { Platform, PlatformPresence } from "@/data/platforms";
+
+export type { Platform, PlatformPresence } from "@/data/platforms";
+export { PLATFORM_LABELS, PLATFORM_OPTIONS } from "@/data/platforms";
 
 /**
  * ISO 3166-2:JP 風の都道府県コード（01–47）
@@ -62,9 +56,35 @@ export type PrefectureCode =
   | "46"
   | "47";
 
-/** 公開ステータス（申請フォーム追加時に pending / draft を利用） */
-export type PublicationStatus = "published" | "pending" | "draft";
+/** 公開ステータス（申請 → 審査 → 公開） */
+export type PublicationStatus = "published" | "pending" | "draft" | "rejected";
 
+/** データの出どころ */
+export type DataOrigin = "curated" | "submitted" | "sample";
+
+/**
+ * ご当地タグ（固定体系）。自由タグは tags 側に入れる
+ */
+export type LocalTag =
+  | "地元ネタ"
+  | "方言"
+  | "ご当地グルメ"
+  | "観光"
+  | "祭り"
+  | "公認"
+  | "企業案件";
+
+export const LOCAL_TAGS: LocalTag[] = [
+  "地元ネタ",
+  "方言",
+  "ご当地グルメ",
+  "観光",
+  "祭り",
+  "公認",
+  "企業案件",
+];
+
+/** 媒体以外の補助リンク（公式サイトなど） */
 export interface ExternalLink {
   label: string;
   url: string;
@@ -72,19 +92,28 @@ export interface ExternalLink {
 
 /**
  * Vライバー / VTuber エントリ
- * - prefectureCode は自己申告の活動地域（実在確認は将来の運用で）
- * - status で公開フローを拡張可能
+ * - prefectureCode は自己申告または公に示された活動地域（居住地の推測はしない）
+ * - presences が媒体とリンクの紐づけ（正）
+ * - platforms は絞り込み用の冗長フィールド（presences から導出して保持）
+ * - origin=sample はデモ用。公開一覧では明示する
  */
 export interface VLiver {
   id: string;
   name: string;
   prefectureCode: PrefectureCode;
+  /** @deprecated 互換用。表示・検証は presences を正とする */
   platforms: Platform[];
+  /** 媒体ごとの URL／申告 */
+  presences: PlatformPresence[];
   tags: string[];
+  localTags?: LocalTag[];
+  /** 媒体以外の公開リンク */
   links: ExternalLink[];
   description?: string;
   status: PublicationStatus;
-  /** 将来の申請メタデータ用（シードでは省略可） */
+  origin: DataOrigin;
+  /** 出典メモ（公開情報の根拠。個人情報は書かない） */
+  evidenceNote?: string;
   submittedAt?: string;
   updatedAt?: string;
 }
@@ -93,15 +122,6 @@ export interface Prefecture {
   code: PrefectureCode;
   name: string;
   region: string;
+  /** URL 用スラッグ（例: hokkaido） */
+  slug: string;
 }
-
-export const PLATFORM_LABELS: Record<Platform, string> = {
-  youtube: "YouTube",
-  twitch: "Twitch",
-  nico: "ニコニコ",
-  showroom: "SHOWROOM",
-  mildom: "Mildom",
-  openrec: "OPENREC",
-  tiktok: "TikTok",
-  other: "その他",
-};

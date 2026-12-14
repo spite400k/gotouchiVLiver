@@ -1,6 +1,6 @@
 .filters {
   display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr;
+  grid-template-columns: 1.3fr 1fr 1fr 1fr;
   gap: 0.75rem;
 }
 
@@ -39,7 +39,13 @@
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
-@media (max-width: 720px) {
+@media (max-width: 900px) {
+  .filters {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 560px) {
   .filters {
     grid-template-columns: 1fr;
   }

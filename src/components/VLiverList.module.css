@@ -30,12 +30,32 @@
   font-size: 1.15rem;
   font-weight: 700;
   color: var(--ink);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.sampleBadge {
+  font-family: var(--font-body), "M PLUS Rounded 1c", sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  background: rgba(232, 106, 74, 0.16);
+  border-radius: 6px;
+  padding: 0.15rem 0.45rem;
 }
 
 .pref {
   flex-shrink: 0;
   font-size: 0.8rem;
   color: var(--accent-strong);
+  text-decoration: none;
+}
+
+.pref:hover {
+  text-decoration: underline;
 }
 
 .desc {
@@ -59,17 +79,22 @@
   gap: 0.35rem;
 }
 
-.platform {
-  font-size: 0.75rem;
-  padding: 0.2rem 0.55rem;
-  border-radius: 6px;
-  background: var(--chip-bg);
-  color: var(--ink);
+.note {
+  font-size: 0.82rem;
+  color: var(--muted);
 }
 
 .tag {
   font-size: 0.78rem;
   color: var(--muted);
+}
+
+.localTag {
+  font-size: 0.75rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+  background: rgba(232, 106, 74, 0.12);
+  color: var(--accent-strong);
 }
 
 .links {

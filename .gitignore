@@ -32,6 +32,12 @@ yarn-error.log*
 .env
 .env*.local
 
+# local PGlite data (dev / vitest)
+.pglite/
+
+# runtime application submissions (keep directory via .gitkeep)
+/data/applications/*.json
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
