@@ -5,7 +5,16 @@ export function SiteHeader() {
   return (
     <header className={styles.header}>
       <Link href="/" className={styles.brand}>
-        御当地Vライバー
+        {/* SVG は next/image 最適化対象外のため静的配置 */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/logo.svg"
+          alt=""
+          width={36}
+          height={36}
+          className={styles.brandMark}
+        />
+        <span>御当地Vライバー</span>
       </Link>
       <nav className={styles.nav} aria-label="メイン">
         <Link href="/">地図で探す</Link>

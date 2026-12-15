@@ -31,6 +31,20 @@ export async function generateMetadata({
     openGraph: {
       title: `${pref.name}の Vライバー | 御当地Vライバー`,
       description: `${pref.name}の配信者を地図と一覧から探せます。`,
+      images: [
+        {
+          url: "/og.png",
+          width: 1200,
+          height: 630,
+          alt: `御当地Vライバー — ${pref.name}`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${pref.name}の Vライバー | 御当地Vライバー`,
+      description: `${pref.name}の配信者を地図と一覧から探せます。`,
+      images: ["/og.png"],
     },
   };
 }
