@@ -20,7 +20,7 @@ describe("DbApplicationStore", () => {
       platforms: ["youtube"],
       presences: [{ platform: "youtube", url: "https://www.youtube.com/@dbdemo" }],
       tags: ["ゲーム"],
-      localTags: ["ご当地ネタ"],
+      localTags: ["地元ネタ"],
       introduction: "東京で配信",
       contactEmail: "demo@example.com",
     });
